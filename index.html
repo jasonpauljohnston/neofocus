@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoFocus // System Active</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: black;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* Matrix Rain Background */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        /* UI Overlay */
+        .container {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.4); 
+        }
+
+        .terminal {
+            background: rgba(0, 15, 0, 0.85);
+            border: 1px solid #0f0;
+            padding: 2.5rem;
+            border-radius: 2px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.2);
+            text-align: center;
+            color: #0f0;
+            min-width: 380px;
+            border-left: 4px solid #0f0; /* Visual "terminal" accent */
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            text-shadow: 0 0 8px #0f0;
+        }
+
+        .version-tag {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        #timer {
+            font-size: 6.5rem;
+            font-weight: bold;
+            margin: 15px 0;
+            text-shadow: 0 0 15px #0f0;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -2px;
+        }
+
+        .status-line {
+            font-size: 0.85rem;
+            margin-bottom: 25px;
+            color: #0c0;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 1.2rem;
+            background: #0f0;
+            vertical-align: middle;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        button {
+            background: rgba(0, 255, 0, 0.1);
+            color: #0f0;
+            border: 1px solid #0f0;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        button:hover {
+            background: #0f0;
+            color: black;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.6);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            border-color: #050;
+            color: #050;
+            cursor: not-allowed;
+        }
+
+        .footer-data {
+            font-size: 0.65rem;
+            margin-top: 25px;
+            color: #060;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="container">
+        <div class="terminal">
+            <h1>NEOFOCUS</h1>
+            <span class="version-tag">v2.0.4_PROD_STABLE</span>
+            
+            <div class="status-line">
+                > INITIALIZING_CONCENTRATION_PROTOCOL<span class="cursor"></span>
+            </div>
+            
+            <div id="timer">25:00</div>
+            
+            <div class="controls">
+                <button id="start">Execute</button>
+                <button id="pause">Suspend</button>
+                <button id="reset">Override</button>
+            </div>
+
+            <div class="footer-data">
+                Secure_Link: Established // Path: /root/brain/focus
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Matrix Digital Rain Logic ---
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ';
+        const fontSize = 16;
+        const columns = Math.floor(width / fontSize);
+        const drops = [];
+
+        for (let i = 0; i < columns; i++) {
+            drops[i] = Math.random() * -100; // Randomize start height
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.fillStyle = '#0F0';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = characters.charAt(Math.floor(Math.random() * characters.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            // Recalculate columns on resize
+            const newColumns = Math.floor(width / fontSize);
+            drops.length = 0;
+            for (let i = 0; i < newColumns; i++) { drops[i] = 1; }
+        });
+
+        // --- Timer Logic ---
+        let timeLeft = 25 * 60;
+        let timerId = null;
+
+        const timerDisplay = document.getElementById('timer');
+        const startBtn = document.getElementById('start');
+        const pauseBtn = document.getElementById('pause');
+        const resetBtn = document.getElementById('reset');
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const displayString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            timerDisplay.textContent = displayString;
+            document.title = `[ ${displayString} ] NeoFocus`;
+        }
+
+        function startTimer() {
+            if (timerId !== null) return;
+
+            timerId = setInterval(() => {
+                timeLeft--;
+                updateDisplay();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerId);
+                    timerId = null;
+                    document.title = "NEOFOCUS // COMPLETED";
+                    alert("THE CHOSEN ONE HAS FINISHED. SESSION COMPLETE.");
+                }
+            }, 1000);
+
+            startBtn.disabled = true;
+        }
+
+        function pauseTimer() {
+            clearInterval(timerId);
+            timerId = null;
+            startBtn.disabled = false;
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = 25 * 60;
+            updateDisplay();
+        }
+
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+
+        updateDisplay();
+    </script>
+</body>
+</html>
